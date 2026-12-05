@@ -2,6 +2,11 @@ const homeLink = document.querySelector(".brand");
 const homeView = document.querySelector("#home-view");
 const eventsView = document.querySelector("#events-view");
 const pageButtons = document.querySelectorAll(".nav-item[data-page]");
+const profileButton = document.querySelector(".profile-button");
+const loginDialog = document.querySelector("#login-dialog");
+const loginEmail = document.querySelector("#login-email");
+const loginForm = document.querySelector("#login-form");
+const authFeedback = document.querySelector("#auth-feedback");
 const weekLabel = document.querySelector("#week-label");
 const calendarGrid = document.querySelector("#calendar-grid");
 const calendarViewport = document.querySelector("#calendar-viewport");
@@ -203,6 +208,38 @@ pageButtons.forEach((button) => {
 homeLink.addEventListener("click", (event) => {
   event.preventDefault();
   showPage("home");
+});
+
+profileButton.addEventListener("click", () => {
+  authFeedback.textContent = "";
+  loginDialog.showModal();
+  loginEmail.focus();
+});
+
+document.querySelector("#close-login").addEventListener("click", () => {
+  loginDialog.close();
+});
+
+loginDialog.addEventListener("click", (event) => {
+  if (event.target === loginDialog) {
+    loginDialog.close();
+  }
+});
+
+loginDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    loginDialog.close();
+  }
+});
+
+loginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  authFeedback.textContent = "La connexion sera disponible prochainement.";
+});
+
+document.querySelector("#signup-button").addEventListener("click", () => {
+  authFeedback.textContent = "La fenêtre d'inscription sera ajoutée prochainement.";
 });
 
 document.querySelector("#previous-week").addEventListener("click", () => {
