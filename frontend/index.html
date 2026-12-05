@@ -7,7 +7,7 @@
       name="description"
       content="CoopDXForum, le point de rencontre des joueurs coopératifs."
     />
-    <title>Accueil | CoopDXForum</title>
+    <title>Événements à venir | CoopDXForum</title>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./app.js" defer></script>
   </head>
@@ -37,7 +37,7 @@
     <aside class="sidebar" aria-label="Navigation principale">
       <div class="sidebar-heading">ESPACE COMMUNAUTÉ</div>
       <nav class="navigation">
-        <button class="nav-item is-active" type="button" aria-current="page">
+        <button class="nav-item" type="button" data-page="home">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6V10Z"
@@ -48,7 +48,7 @@
           </svg>
           <span>Accueil</span>
         </button>
-        <button class="nav-item" type="button" disabled aria-disabled="true">
+        <button class="nav-item is-active" type="button" data-page="events" aria-current="page">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect
               x="3.5"
@@ -67,7 +67,6 @@
             />
           </svg>
           <span>Événements à venir</span>
-          <span class="soon-label">Bientôt</span>
         </button>
         <button class="nav-item" type="button" disabled aria-disabled="true">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -123,6 +122,65 @@
     </aside>
 
     <main class="main-content" id="main-content">
+      <section class="events-view" id="events-view" aria-labelledby="events-title">
+        <div class="events-heading">
+          <div>
+            <p class="eyebrow">ORGANISEZ VOS SESSIONS</p>
+            <h1 id="events-title">Événements à venir</h1>
+            <p class="events-description">
+              Parcourez la semaine et ses créneaux pour repérer le bon moment pour jouer.
+            </p>
+          </div>
+          <div class="week-controls" aria-label="Navigation du calendrier">
+            <button class="calendar-button today-button" id="this-week" type="button">
+              Cette semaine
+            </button>
+            <button
+              class="calendar-button arrow-button"
+              id="previous-week"
+              type="button"
+              aria-label="Semaine précédente"
+              title="Semaine précédente"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+              </svg>
+            </button>
+            <button
+              class="calendar-button arrow-button"
+              id="next-week"
+              type="button"
+              aria-label="Semaine suivante"
+              title="Semaine suivante"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar-panel">
+          <div class="calendar-toolbar">
+            <h2 id="week-label" aria-live="polite"></h2>
+            <span class="timezone-label">Heure locale</span>
+          </div>
+          <div
+            class="calendar-viewport"
+            id="calendar-viewport"
+            tabindex="0"
+            aria-label="Calendrier hebdomadaire, faites défiler pour parcourir les heures"
+          >
+            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Calendrier de la semaine"></div>
+          </div>
+          <p class="calendar-note">
+            <span class="note-dot" aria-hidden="true"></span>
+            Les événements de la semaine apparaîtront ici.
+          </p>
+        </div>
+      </section>
+
+      <div id="home-view" hidden>
       <section class="welcome-section" aria-labelledby="welcome-title">
         <div class="welcome-copy">
           <p class="eyebrow"><span class="status-dot"></span> BIENVENUE DANS LA COMMUNAUTÉ</p>
@@ -233,6 +291,7 @@
         </div>
       </section>
       <footer class="page-footer">CoopDXForum <span>·</span> Fait pour jouer ensemble</footer>
+      </div>
     </main>
   </body>
 </html>
