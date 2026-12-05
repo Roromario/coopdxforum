@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="CoopDXForum, le point de rencontre des joueurs coopératifs."
+    />
+    <title>Accueil | CoopDXForum</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="CoopDXForum, accueil">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path
+              d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M20.5 12.25a6 6 0 1 0 0 7.5M11.5 16h9"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="2"
+            />
+          </svg>
+        </span>
+        <span>CoopDXForum</span>
+      </a>
+      <span class="topbar-caption">La coop, c’est mieux à plusieurs.</span>
+    </header>
+
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="sidebar-heading">ESPACE COMMUNAUTÉ</div>
+      <nav class="navigation">
+        <button class="nav-item is-active" type="button" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6V10Z"
+              stroke="currentColor"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            />
+          </svg>
+          <span>Accueil</span>
+        </button>
+        <button class="nav-item" type="button" disabled aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect
+              x="3.5"
+              y="5"
+              width="17"
+              height="16"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path
+              d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2m4 0h2m-8 3h2"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="1.8"
+            />
+          </svg>
+          <span>Événements à venir</span>
+          <span class="soon-label">Bientôt</span>
+        </button>
+        <button class="nav-item" type="button" disabled aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5ZM4 17a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8m-8 3h6"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            />
+          </svg>
+          <span>Descriptions des parties</span>
+          <span class="soon-label">Bientôt</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-divider"></div>
+        <button
+          class="profile-button"
+          type="button"
+          disabled
+          aria-disabled="true"
+          aria-label="Profil, bientôt disponible"
+          title="Profil — bientôt disponible"
+        >
+          <span class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M5 20a7 7 0 0 1 14 0"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.7"
+              />
+            </svg>
+          </span>
+          <span class="profile-copy">
+            <strong>Mon profil</strong>
+            <small>Bientôt disponible</small>
+          </span>
+          <svg class="profile-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="m9 18 6-6-6-6"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <section class="welcome-section" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+          <p class="eyebrow"><span class="status-dot"></span> BIENVENUE DANS LA COMMUNAUTÉ</p>
+          <h1 id="welcome-title">Les meilleures parties<br />se jouent <span>ensemble.</span></h1>
+          <p class="welcome-description">
+            Trouvez vos coéquipiers, partagez vos aventures et préparez votre prochaine session
+            coopérative.
+          </p>
+          <a class="welcome-link" href="#decouvrir">
+            Explorer CoopDXForum
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M5 12h14m-6-6 6 6-6 6"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              />
+            </svg>
+          </a>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-glow"></div>
+          <div class="controller">
+            <svg viewBox="0 0 240 160" fill="none">
+              <path
+                d="M54 43c-13 0-23 9-27 22L15 105c-5 18 16 31 30 19l21-18h108l21 18c14 12 35-1 30-19l-12-40c-4-13-14-22-27-22H54Z"
+                fill="#fff"
+                stroke="#d7dce3"
+                stroke-width="3"
+              />
+              <path
+                d="M55 65v29m-14-14h28"
+                stroke="#667085"
+                stroke-linecap="round"
+                stroke-width="7"
+              />
+              <circle cx="172" cy="69" r="6" fill="#ee4750" />
+              <circle cx="190" cy="85" r="6" fill="#f3bd55" />
+              <circle cx="154" cy="85" r="6" fill="#65b78b" />
+              <circle cx="172" cy="101" r="6" fill="#7397e8" />
+              <path
+                d="M91 55h58"
+                stroke="#edf0f4"
+                stroke-linecap="round"
+                stroke-width="5"
+              />
+              <circle cx="101" cy="101" r="10" fill="#f1f3f6" />
+              <circle cx="139" cy="101" r="10" fill="#f1f3f6" />
+            </svg>
+          </div>
+          <span class="art-spark spark-one">✦</span>
+          <span class="art-spark spark-two">✦</span>
+          <span class="art-spark spark-three">✧</span>
+          <div class="art-caption"><span></span> JOUEZ ENSEMBLE</div>
+        </div>
+      </section>
+
+      <section class="features-section" id="decouvrir" aria-labelledby="features-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TOUT POUR VOS AVENTURES</p>
+            <h2 id="features-title">Votre prochaine partie commence ici</h2>
+          </div>
+          <span class="section-note">De nouvelles fonctionnalités arrivent bientôt</span>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon icon-red">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M7.5 3v4M16.5 3v4M3.5 10h17" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+              </svg>
+            </span>
+            <div>
+              <h3>Événements</h3>
+              <p>Retrouvez bientôt les sessions et rendez-vous de la communauté.</p>
+            </div>
+            <span class="card-status">BIENTÔT</span>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5ZM4 17a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8m-8 3h6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+              </svg>
+            </span>
+            <div>
+              <h3>Parties coopératives</h3>
+              <p>Consultez les descriptions et trouvez l’aventure qui vous correspond.</p>
+            </div>
+            <span class="card-status">BIENTÔT</span>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon icon-green">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0m1-9a3.5 3.5 0 1 0 0-7m1 9a6.5 6.5 0 0 1 4.5 6" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+              </svg>
+            </span>
+            <div>
+              <h3>Communauté</h3>
+              <p>Un espace pour se retrouver, s’organiser et jouer en équipe.</p>
+            </div>
+            <span class="card-status">BIENTÔT</span>
+          </article>
+        </div>
+      </section>
+      <footer class="page-footer">CoopDXForum <span>·</span> Fait pour jouer ensemble</footer>
+    </main>
+  </body>
+</html>
