@@ -1,0 +1,24 @@
+meta {
+  name: Me (protected call)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("me -> 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("profile of the token owner", function () {
+    expect(res.body.mailAddress).to.equal(bru.getVar("mail"));
+  });
+}

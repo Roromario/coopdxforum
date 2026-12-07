@@ -1,0 +1,40 @@
+meta {
+  name: Login host
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "mailAddress": "{{mail}}",
+    "password": "{{password}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.accessToken);
+    bru.setVar("refreshToken", res.body.refreshToken);
+  }
+}
+
+tests {
+  test("login -> 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("tokens present", function () {
+    expect(res.body).to.have.property("accessToken");
+    expect(res.body).to.have.property("refreshToken");
+    expect(res.body.tokenType).to.equal("Bearer");
+  });
+}

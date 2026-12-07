@@ -2,6 +2,7 @@ package com.coopdxforum.coopDXforum.service;
 
 import com.coopdxforum.coopDXforum.converters.EventConverter;
 import com.coopdxforum.coopDXforum.models.dto.EventDTO;
+import com.coopdxforum.coopDXforum.models.dto.EventRequest;
 import com.coopdxforum.coopDXforum.models.entities.Event;
 import com.coopdxforum.coopDXforum.models.entities.Game;
 import com.coopdxforum.coopDXforum.repositories.EventRepository;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,7 +34,8 @@ public class EventService {
                 .collect(Collectors.toList());
     }
 
-    public List<EventDTO> getEventsByUser(Integer userId) {
+    /** Événements des parties dont l'utilisateur est l'hôte. */
+    public List<EventDTO> getEventsByHost(Integer userId) {
         return eventRepository.findByGame_HostUser_Id(userId).stream()
                 .map(EventConverter::toDTO)
                 .collect(Collectors.toList());
@@ -45,46 +48,54 @@ public class EventService {
     }
 
     public EventDTO getEventById(Integer id) {
-        return eventRepository.findById(id)
-                .map(EventConverter::toDTO)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
+        return EventConverter.toDTO(findEvent(id));
     }
 
     @Transactional
-    public EventDTO createEvent(EventDTO eventDTO) {
-        Event event = new Event();
-        applyEventDetails(event, eventDTO);
-        return EventConverter.toDTO(eventRepository.save(event));
-    }
-
-    @Transactional
-    public EventDTO updateEvent(Integer id, EventDTO eventDetails) {
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
-        applyEventDetails(event, eventDetails);
-        return EventConverter.toDTO(eventRepository.save(event));
-    }
-
-    @Transactional
-    public void deleteEvent(Integer id) {
-        if (!eventRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found");
-        }
-        eventRepository.deleteById(id);
-    }
-
-    private void applyEventDetails(Event event, EventDTO eventDetails) {
-        event.setGame(findGame(eventDetails.getGameId()));
-        event.setDescription(eventDetails.getDescription());
-        event.setStatus(eventDetails.getStatus());
-        event.setCreatedAt(eventDetails.getCreatedAt());
-    }
-
-    private Game findGame(Integer gameId) {
-        if (gameId == null) {
+    public EventDTO createEvent(EventRequest request, Integer currentUserId) {
+        if (request.getGameId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "gameId is required");
         }
-        return gameRepository.findById(gameId)
+        Game game = gameRepository.findById(request.getGameId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+        requireHost(game, currentUserId, "créer un événement pour");
+
+        Event event = new Event();
+        event.setGame(game);
+        event.setDescription(request.getDescription());
+        event.setStatus(request.getStatus());
+        event.setCreatedAt(LocalDateTime.now());
+        return EventConverter.toDTO(eventRepository.save(event));
+    }
+
+    @Transactional
+    public EventDTO updateEvent(Integer id, EventRequest request, Integer currentUserId) {
+        Event event = findEvent(id);
+        requireHost(event.getGame(), currentUserId, "modifier les événements de");
+        if (request.getGameId() != null && !request.getGameId().equals(event.getGame().getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "gameId n'est pas modifiable.");
+        }
+        event.setDescription(request.getDescription());
+        event.setStatus(request.getStatus());
+        return EventConverter.toDTO(eventRepository.save(event));
+    }
+
+    @Transactional
+    public void deleteEvent(Integer id, Integer currentUserId) {
+        Event event = findEvent(id);
+        requireHost(event.getGame(), currentUserId, "supprimer les événements de");
+        eventRepository.delete(event);
+    }
+
+    private void requireHost(Game game, Integer currentUserId, String action) {
+        if (!game.getHostUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Seul l'hôte peut " + action + " cette partie.");
+        }
+    }
+
+    private Event findEvent(Integer id) {
+        return eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
     }
 }

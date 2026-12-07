@@ -7,7 +7,11 @@ meta {
 put {
   url: {{baseUrl}}/api/users/{{userId}}
   body: json
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
 }
 
 headers {
@@ -19,7 +23,12 @@ body:json {
     "nickname": "bruno-updated-{{runTag}}",
     "globalName": "Bruno test updated",
     "pp": "https://example.com/avatar-updated.png",
-    "lastConnection": "2026-10-07T18:05:00",
     "mailAddress": "bruno-updated-{{runTag}}@example.com"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("mail", "bruno-updated-" + bru.getVar("runTag") + "@example.com");
   }
 }

@@ -1,0 +1,21 @@
+meta {
+  name: Get game code as invited user
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/games/{{gameId}}/code
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{participantToken}}
+}
+
+tests {
+  test("invited user -> 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

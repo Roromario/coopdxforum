@@ -1,7 +1,10 @@
 package com.coopdxforum.coopDXforum.controllers;
 
 import com.coopdxforum.coopDXforum.models.dto.EventDTO;
+import com.coopdxforum.coopDXforum.models.dto.EventRequest;
+import com.coopdxforum.coopDXforum.service.CurrentUser;
 import com.coopdxforum.coopDXforum.service.EventService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,9 +25,10 @@ public class EventController {
         return eventService.getAllEvents();
     }
 
-    @GetMapping("/user/{userId}")
-    public List<EventDTO> getEventsByUser(@PathVariable Integer userId) {
-        return eventService.getEventsByUser(userId);
+    /** Événements des parties que j'héberge. */
+    @GetMapping("/me")
+    public List<EventDTO> getMyEvents() {
+        return eventService.getEventsByHost(CurrentUser.id());
     }
 
     @GetMapping("/game-type/{type}")
@@ -38,18 +42,19 @@ public class EventController {
     }
 
     @PostMapping
-    public EventDTO createEvent(@RequestBody EventDTO eventDTO) {
-        return eventService.createEvent(eventDTO);
+    public EventDTO createEvent(@Valid @RequestBody EventRequest request) {
+        return eventService.createEvent(request, CurrentUser.id());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EventDTO> updateEvent(@PathVariable Integer id, @RequestBody EventDTO eventDetails) {
-        return ResponseEntity.ok(eventService.updateEvent(id, eventDetails));
+    public ResponseEntity<EventDTO> updateEvent(
+            @PathVariable Integer id, @Valid @RequestBody EventRequest request) {
+        return ResponseEntity.ok(eventService.updateEvent(id, request, CurrentUser.id()));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEvent(@PathVariable Integer id) {
-        eventService.deleteEvent(id);
+        eventService.deleteEvent(id, CurrentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

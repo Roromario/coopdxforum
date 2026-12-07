@@ -7,7 +7,11 @@ meta {
 post {
   url: {{baseUrl}}/api/events
   body: json
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
 }
 
 headers {
@@ -18,8 +22,7 @@ body:json {
   {
     "gameId": {{gameId}},
     "description": "Bruno API test event",
-    "status": 1,
-    "createdAt": "2026-10-07T18:00:00"
+    "status": 1
   }
 }
 

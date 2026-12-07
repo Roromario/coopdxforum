@@ -10,6 +10,8 @@ import java.util.List;
 
 public interface GameRepository extends JpaRepository<Game, Integer> {
 
+    boolean existsByHostUser_Id(Integer userId);
+
     @Query("SELECT game.code FROM Game game WHERE game.id = :gameId")
     String findCodeById(@Param("gameId") Integer gameId);
 

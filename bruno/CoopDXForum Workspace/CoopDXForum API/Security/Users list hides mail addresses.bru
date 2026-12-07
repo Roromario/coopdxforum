@@ -1,0 +1,26 @@
+meta {
+  name: Users list hides mail addresses
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("list -> 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("no mailAddress in any user", function () {
+    res.body.forEach(function (user) {
+      expect(user).to.not.have.property("mailAddress");
+    });
+  });
+}
