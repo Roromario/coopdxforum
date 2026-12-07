@@ -1,0 +1,21 @@
+meta {
+  name: Game code before invitation (403 expected)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/games/{{gameId}}/code
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{participantToken}}
+}
+
+tests {
+  test("not invited yet -> 403", function () {
+    expect(res.status).to.equal(403);
+  });
+}

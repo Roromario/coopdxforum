@@ -26,6 +26,10 @@ public class User {
     @Column(name = "mail_address", nullable = false, unique = true)
     private String mailAddress;
 
+    // Hash BCrypt uniquement. Ne doit jamais être copié dans un DTO.
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
     public User() {}
 
     public Integer getId() { return id; }
@@ -45,4 +49,7 @@ public class User {
 
     public String getMailAddress() { return mailAddress; }
     public void setMailAddress(String mailAddress) { this.mailAddress = mailAddress; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 }

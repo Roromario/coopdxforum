@@ -1,0 +1,32 @@
+meta {
+  name: Invited user edits host profile (403 expected)
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{participantToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nickname": "intrus",
+    "mailAddress": "intrus@example.com"
+  }
+}
+
+tests {
+  test("not the owner -> 403", function () {
+    expect(res.status).to.equal(403);
+  });
+}

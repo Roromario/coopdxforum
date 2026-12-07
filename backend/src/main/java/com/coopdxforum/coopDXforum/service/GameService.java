@@ -2,6 +2,7 @@ package com.coopdxforum.coopDXforum.service;
 
 import com.coopdxforum.coopDXforum.converters.GameConverter;
 import com.coopdxforum.coopDXforum.models.dto.GameDTO;
+import com.coopdxforum.coopDXforum.models.dto.GameRequest;
 import com.coopdxforum.coopDXforum.models.dto.UserGameDTO;
 import com.coopdxforum.coopDXforum.models.entities.Game;
 import com.coopdxforum.coopDXforum.models.entities.Invitation;
@@ -15,8 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,17 +44,18 @@ public class GameService {
     }
 
     public GameDTO getGameById(Integer id) {
-        return gameRepository.findById(id)
-                .map(GameConverter::toDTO)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+        return GameConverter.toDTO(findGame(id));
     }
 
-    public String getGameCode(Integer id) {
-        String code = gameRepository.findCodeById(id);
-        if (code == null && !gameRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found");
+    /** Code de la partie : réservé à l'hôte et aux utilisateurs invités à un de ses événements. */
+    public String getGameCode(Integer id, Integer currentUserId) {
+        Game game = findGame(id);
+        boolean isHost = game.getHostUser().getId().equals(currentUserId);
+        if (!isHost && !invitationRepository.existsByUser_IdAndEvent_Game_Id(currentUserId, id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Seuls l'hôte et les participants peuvent voir le code de la partie.");
         }
-        return code;
+        return game.getCode();
     }
 
     public List<UserGameDTO> getGamesByUser(Integer userId) {
@@ -96,42 +98,61 @@ public class GameService {
                 .collect(Collectors.toList());
     }
 
+    /** L'hôte est toujours l'utilisateur authentifié (jamais lu dans le corps de la requête). */
     @Transactional
-    public GameDTO createGame(GameDTO gameDTO) {
+    public GameDTO createGame(GameRequest request, Integer hostUserId) {
+        validateDates(request);
         Game game = new Game();
-        applyGameDetails(game, gameDTO);
+        game.setHostUser(findUser(hostUserId));
+        applyGameDetails(game, request);
         return GameConverter.toDTO(gameRepository.save(game));
     }
 
     @Transactional
-    public GameDTO updateGame(Integer id, GameDTO gameDetails) {
-        Game game = gameRepository.findById(id)
+    public GameDTO updateGame(Integer id, GameRequest request, Integer currentUserId) {
+        Game game = findGame(id);
+        requireHost(game, currentUserId, "modifier");
+        validateDates(request);
+        applyGameDetails(game, request);
+        return GameConverter.toDTO(gameRepository.save(game));
+    }
+
+    @Transactional
+    public void deleteGame(Integer id, Integer currentUserId) {
+        Game game = findGame(id);
+        requireHost(game, currentUserId, "supprimer");
+        gameRepository.delete(game);
+    }
+
+    private void applyGameDetails(Game game, GameRequest request) {
+        game.setType(request.getType());
+        game.setCode(request.getCode());
+        game.setDateStartGame(request.getDateStartGame());
+        game.setDateEndGame(request.getDateEndGame());
+    }
+
+    private void validateDates(GameRequest request) {
+        LocalDateTime end = request.getDateEndGame();
+        if (end != null && !end.isAfter(request.getDateStartGame())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "dateEndGame doit être postérieure à dateStartGame.");
+        }
+    }
+
+    private void requireHost(Game game, Integer currentUserId, String action) {
+        if (!game.getHostUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Seul l'hôte peut " + action + " cette partie.");
+        }
+    }
+
+    private Game findGame(Integer id) {
+        return gameRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
-        applyGameDetails(game, gameDetails);
-        return GameConverter.toDTO(gameRepository.save(game));
     }
 
-    @Transactional
-    public void deleteGame(Integer id) {
-        if (!gameRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found");
-        }
-        gameRepository.deleteById(id);
-    }
-
-    private void applyGameDetails(Game game, GameDTO gameDetails) {
-        game.setHostUser(findHostUser(gameDetails.getHostUserId()));
-        game.setType(gameDetails.getType());
-        game.setCode(gameDetails.getCode());
-        game.setDateStartGame(gameDetails.getDateStartGame());
-        game.setDateEndGame(gameDetails.getDateEndGame());
-    }
-
-    private User findHostUser(Integer userId) {
-        if (userId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "hostUserId is required");
-        }
+    private User findUser(Integer userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Host user not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur introuvable."));
     }
 }

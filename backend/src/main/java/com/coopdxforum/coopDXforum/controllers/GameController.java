@@ -1,8 +1,11 @@
 package com.coopdxforum.coopDXforum.controllers;
 
 import com.coopdxforum.coopDXforum.models.dto.GameDTO;
+import com.coopdxforum.coopDXforum.models.dto.GameRequest;
 import com.coopdxforum.coopDXforum.models.dto.UserGameDTO;
+import com.coopdxforum.coopDXforum.service.CurrentUser;
 import com.coopdxforum.coopDXforum.service.GameService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,24 +26,24 @@ public class GameController {
         return gameService.getAllGames();
     }
 
-    @GetMapping("/user/{userId}")
-    public List<UserGameDTO> getGamesByUser(@PathVariable Integer userId) {
-        return gameService.getGamesByUser(userId);
+    @GetMapping("/me")
+    public List<UserGameDTO> getMyGames() {
+        return gameService.getGamesByUser(CurrentUser.id());
+    }
+
+    @GetMapping("/me/participating")
+    public List<GameDTO> getMyParticipatingGames() {
+        return gameService.getParticipatingGames(CurrentUser.id());
+    }
+
+    @GetMapping("/me/participated")
+    public List<GameDTO> getMyPreviouslyParticipatedGames() {
+        return gameService.getPreviouslyParticipatedGames(CurrentUser.id());
     }
 
     @GetMapping("/{id}/code")
     public ResponseEntity<String> getGameCode(@PathVariable Integer id) {
-        return ResponseEntity.ok(gameService.getGameCode(id));
-    }
-
-    @GetMapping("/user/{userId}/participating")
-    public List<GameDTO> getParticipatingGames(@PathVariable Integer userId) {
-        return gameService.getParticipatingGames(userId);
-    }
-
-    @GetMapping("/user/{userId}/participated")
-    public List<GameDTO> getPreviouslyParticipatedGames(@PathVariable Integer userId) {
-        return gameService.getPreviouslyParticipatedGames(userId);
+        return ResponseEntity.ok(gameService.getGameCode(id, CurrentUser.id()));
     }
 
     @GetMapping("/{id}")
@@ -49,18 +52,19 @@ public class GameController {
     }
 
     @PostMapping
-    public GameDTO createGame(@RequestBody GameDTO gameDTO) {
-        return gameService.createGame(gameDTO);
+    public GameDTO createGame(@Valid @RequestBody GameRequest request) {
+        return gameService.createGame(request, CurrentUser.id());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<GameDTO> updateGame(@PathVariable Integer id, @RequestBody GameDTO gameDetails) {
-        return ResponseEntity.ok(gameService.updateGame(id, gameDetails));
+    public ResponseEntity<GameDTO> updateGame(
+            @PathVariable Integer id, @Valid @RequestBody GameRequest request) {
+        return ResponseEntity.ok(gameService.updateGame(id, request, CurrentUser.id()));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteGame(@PathVariable Integer id) {
-        gameService.deleteGame(id);
+        gameService.deleteGame(id, CurrentUser.id());
         return ResponseEntity.noContent().build();
     }
 }

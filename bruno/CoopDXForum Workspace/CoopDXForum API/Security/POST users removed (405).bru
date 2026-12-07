@@ -1,0 +1,29 @@
+meta {
+  name: POST /api/users removed (405 expected)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("POST /api/users -> 405", function () {
+    expect(res.status).to.equal(405);
+  });
+}

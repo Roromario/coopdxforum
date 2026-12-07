@@ -12,7 +12,6 @@ public final class GameConverter {
         dto.setId(game.getId());
         dto.setHostUserId(game.getHostUser() == null ? null : game.getHostUser().getId());
         dto.setType(game.getType());
-        dto.setCode(game.getCode());
         dto.setDateStartGame(game.getDateStartGame());
         dto.setDateEndGame(game.getDateEndGame());
         return dto;

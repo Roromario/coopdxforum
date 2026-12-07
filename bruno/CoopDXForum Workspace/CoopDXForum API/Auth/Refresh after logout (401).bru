@@ -1,0 +1,27 @@
+meta {
+  name: Refresh after logout (401 expected)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/auth/refresh
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+tests {
+  test("revoked refresh token -> 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}

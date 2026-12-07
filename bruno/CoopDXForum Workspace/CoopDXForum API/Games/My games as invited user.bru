@@ -5,7 +5,11 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/api/games/user/{{participantUserId}}
+  url: {{baseUrl}}/api/games/me
   body: none
-  auth: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{participantToken}}
 }

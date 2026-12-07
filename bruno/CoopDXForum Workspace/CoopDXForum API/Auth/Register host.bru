@@ -1,0 +1,46 @@
+meta {
+  name: Register host
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nickname": "bruno-{{runTag}}",
+    "globalName": "Bruno test",
+    "pp": "https://example.com/avatar.png",
+    "mailAddress": "bruno-{{runTag}}@example.com",
+    "password": "{{password}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("runTag", Date.now().toString());
+  bru.setVar("mail", "bruno-" + bru.getVar("runTag") + "@example.com");
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("userId", res.body.id);
+  }
+}
+
+tests {
+  test("register -> 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("no hash or password in response", function () {
+    expect(res.body).to.not.have.property("passwordHash");
+    expect(res.body).to.not.have.property("password");
+  });
+}

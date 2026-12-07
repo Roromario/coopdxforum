@@ -1,0 +1,20 @@
+meta {
+  name: No token (401 expected)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/games
+  body: none
+  auth: none
+}
+
+tests {
+  test("no token -> 401", function () {
+    expect(res.status).to.equal(401);
+  });
+  test("ProblemDetail format", function () {
+    expect(res.body.status).to.equal(401);
+  });
+}

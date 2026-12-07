@@ -1,0 +1,42 @@
+meta {
+  name: Register invited user
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nickname": "bruno-invited-{{participantTag}}",
+    "globalName": "Bruno invited player",
+    "pp": "https://example.com/avatar.png",
+    "mailAddress": "bruno-invited-{{participantTag}}@example.com",
+    "password": "{{password}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("participantTag", Date.now().toString());
+  bru.setVar("participantMail", "bruno-invited-" + bru.getVar("participantTag") + "@example.com");
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("participantUserId", res.body.id);
+  }
+}
+
+tests {
+  test("register -> 201", function () {
+    expect(res.status).to.equal(201);
+  });
+}

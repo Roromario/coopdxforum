@@ -1,0 +1,22 @@
+meta {
+  name: Update invitation
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/invitations/{{invitationId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "userId": {{participantUserId}},
+    "eventId": {{eventId}}
+  }
+}

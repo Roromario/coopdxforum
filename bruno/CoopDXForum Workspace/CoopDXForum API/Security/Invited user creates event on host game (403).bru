@@ -1,0 +1,33 @@
+meta {
+  name: Invited user creates event on host game (403 expected)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/events
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{participantToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "gameId": {{gameId}},
+    "description": "intrus",
+    "status": 0
+  }
+}
+
+tests {
+  test("not the host -> 403", function () {
+    expect(res.status).to.equal(403);
+  });
+}

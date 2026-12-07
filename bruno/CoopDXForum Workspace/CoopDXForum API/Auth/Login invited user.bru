@@ -1,0 +1,34 @@
+meta {
+  name: Login invited user
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "mailAddress": "{{participantMail}}",
+    "password": "{{password}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("participantToken", res.body.accessToken);
+  }
+}
+
+tests {
+  test("login -> 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}
