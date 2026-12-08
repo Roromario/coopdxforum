@@ -408,6 +408,24 @@ a {
   text-decoration: underline;
 }
 
+.optional-label {
+  color: #9ba0aa;
+  font-weight: 400;
+}
+
+.auth-form input[aria-invalid="true"] {
+  border-color: #d64545;
+  box-shadow: 0 0 0 3px rgb(214 69 69 / 10%);
+}
+
+.auth-feedback.is-error {
+  color: #b42318;
+}
+
+.auth-feedback.is-success {
+  color: #18794e;
+}
+
 .main-content {
   max-width: 1540px;
   min-height: 100vh;

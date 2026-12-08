@@ -4,13 +4,96 @@ const eventsView = document.querySelector("#events-view");
 const pageButtons = document.querySelectorAll(".nav-item[data-page]");
 const profileButton = document.querySelector(".profile-button");
 const loginDialog = document.querySelector("#login-dialog");
+const signupDialog = document.querySelector("#signup-dialog");
 const loginEmail = document.querySelector("#login-email");
 const loginForm = document.querySelector("#login-form");
 const authFeedback = document.querySelector("#auth-feedback");
+const signupForm = document.querySelector("#signup-form");
+const signupFeedback = document.querySelector("#signup-feedback");
 const weekLabel = document.querySelector("#week-label");
 const calendarGrid = document.querySelector("#calendar-grid");
 const calendarViewport = document.querySelector("#calendar-viewport");
+const API_URL = "http://localhost:8080";
 let displayedDays = [];
+
+function setFeedback(element, message, type = "") {
+  element.textContent = message;
+  element.classList.toggle("is-error", type === "error");
+  element.classList.toggle("is-success", type === "success");
+}
+
+async function readApiError(response) {
+  try {
+    const body = await response.json();
+    if (typeof body.detail === "string") return body.detail;
+    if (typeof body.message === "string") return body.message;
+  } catch (_) {
+    // Le serveur peut retourner une réponse vide sur certaines erreurs.
+  }
+  return "Une erreur est survenue.";
+}
+
+function updateProfile(user) {
+  const name = user.globalName || user.nickname;
+  profileButton.querySelector(".profile-copy strong").textContent = name;
+  profileButton.querySelector(".profile-copy small").textContent = "Connecté";
+  profileButton.setAttribute("aria-label", `Compte connecté : ${name}`);
+  profileButton.title = `Compte de ${name}`;
+}
+
+async function getConnectedUser() {
+  const accessToken = localStorage.getItem("coopdx_access_token");
+  if (!accessToken) return null;
+
+  const response = await fetch(`${API_URL}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!response.ok) {
+    localStorage.removeItem("coopdx_access_token");
+    localStorage.removeItem("coopdx_refresh_token");
+    return null;
+  }
+  return response.json();
+}
+
+async function saveSession(tokens) {
+  localStorage.setItem("coopdx_access_token", tokens.accessToken);
+  localStorage.setItem("coopdx_refresh_token", tokens.refreshToken);
+  const user = await getConnectedUser();
+  if (user) updateProfile(user);
+}
+
+async function login() {
+  const submitButton = loginForm.querySelector(".auth-submit");
+  submitButton.disabled = true;
+  setFeedback(authFeedback, "Connexion...");
+
+  try {
+    const response = await fetch(`${API_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mailAddress: loginEmail.value.trim(),
+        password: document.querySelector("#login-password").value,
+      }),
+    });
+
+    if (!response.ok) {
+      setFeedback(authFeedback, await readApiError(response), "error");
+      return false;
+    }
+
+    await saveSession(await response.json());
+    setFeedback(authFeedback, "Connexion réussie.", "success");
+    setTimeout(() => loginDialog.close(), 500);
+    return true;
+  } catch (_) {
+    setFeedback(authFeedback, "Impossible de joindre le serveur.", "error");
+    return false;
+  } finally {
+    submitButton.disabled = false;
+  }
+}
 
 function showPage(page) {
   const isEventsPage = page === "events";
@@ -235,11 +318,90 @@ loginDialog.addEventListener("keydown", (event) => {
 
 loginForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  authFeedback.textContent = "La connexion sera disponible prochainement.";
+  login();
 });
 
 document.querySelector("#signup-button").addEventListener("click", () => {
-  authFeedback.textContent = "La fenêtre d'inscription sera ajoutée prochainement.";
+  loginDialog.close();
+  setFeedback(signupFeedback, "");
+  signupDialog.showModal();
+  document.querySelector("#signup-nickname").focus();
+});
+
+document.querySelector("#close-signup").addEventListener("click", () => {
+  signupDialog.close();
+});
+
+signupDialog.addEventListener("click", (event) => {
+  if (event.target === signupDialog) signupDialog.close();
+});
+
+document.querySelector("#back-to-login").addEventListener("click", () => {
+  signupDialog.close();
+  setFeedback(authFeedback, "");
+  loginDialog.showModal();
+  loginEmail.focus();
+});
+
+signupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const nicknameInput = document.querySelector("#signup-nickname");
+  const emailInput = document.querySelector("#signup-email");
+  const passwordInput = document.querySelector("#signup-password");
+  const confirmInput = document.querySelector("#signup-password-confirm");
+
+  nicknameInput.removeAttribute("aria-invalid");
+  emailInput.removeAttribute("aria-invalid");
+  confirmInput.setCustomValidity("");
+
+  if (passwordInput.value !== confirmInput.value) {
+    confirmInput.setCustomValidity("Les mots de passe ne correspondent pas.");
+    confirmInput.reportValidity();
+    return;
+  }
+
+  const submitButton = signupForm.querySelector(".auth-submit");
+  submitButton.disabled = true;
+  setFeedback(signupFeedback, "Création du compte...");
+
+  try {
+    const response = await fetch(`${API_URL}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nickname: nicknameInput.value.trim(),
+        globalName: document.querySelector("#signup-global-name").value.trim() || null,
+        pp: null,
+        mailAddress: emailInput.value.trim(),
+        password: passwordInput.value,
+      }),
+    });
+
+    if (!response.ok) {
+      const message = await readApiError(response);
+      if (response.status === 409) {
+        if (/pseudo/i.test(message)) nicknameInput.setAttribute("aria-invalid", "true");
+        if (/mail|adresse/i.test(message)) emailInput.setAttribute("aria-invalid", "true");
+      }
+      setFeedback(signupFeedback, message, "error");
+      return;
+    }
+
+    setFeedback(signupFeedback, "Compte créé. Connexion en cours...", "success");
+    loginEmail.value = emailInput.value.trim();
+    document.querySelector("#login-password").value = passwordInput.value;
+    const connected = await login();
+    if (connected) signupDialog.close();
+  } catch (_) {
+    setFeedback(signupFeedback, "Impossible de joindre le serveur.", "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.querySelector("#signup-password-confirm").addEventListener("input", (event) => {
+  event.target.setCustomValidity("");
 });
 
 document.querySelector("#previous-week").addEventListener("click", () => {
@@ -257,4 +419,8 @@ document.querySelector("#this-week").addEventListener("click", () => {
   renderCalendar(displayedWeek);
   scrollToCurrentTime();
   calendarViewport.scrollLeft = 0;
+});
+
+getConnectedUser().then((user) => {
+  if (user) updateProfile(user);
 });

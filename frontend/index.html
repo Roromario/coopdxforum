@@ -340,5 +340,91 @@
         </div>
       </div>
     </dialog>
+
+    <dialog class="auth-dialog" id="signup-dialog" aria-labelledby="signup-title">
+      <div class="auth-card">
+        <button class="auth-close" id="close-signup" type="button" aria-label="Fermer la fenêtre">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+          </svg>
+        </button>
+        <span class="auth-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="currentColor" stroke-width="2" />
+            <path d="M20.5 12.25a6 6 0 1 0 0 7.5M11.5 16h9" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+          </svg>
+        </span>
+        <p class="eyebrow">NOUVEAU MEMBRE</p>
+        <h2 id="signup-title">Créer un compte</h2>
+        <p class="auth-description">Rejoignez la communauté pour organiser vos parties.</p>
+
+        <form class="auth-form" id="signup-form">
+          <label for="signup-nickname">Pseudo</label>
+          <input
+            id="signup-nickname"
+            name="nickname"
+            type="text"
+            minlength="2"
+            maxlength="32"
+            autocomplete="nickname"
+            placeholder="Votre pseudo"
+            required
+          />
+
+          <label for="signup-global-name">Nom affiché <span class="optional-label">(facultatif)</span></label>
+          <input
+            id="signup-global-name"
+            name="globalName"
+            type="text"
+            maxlength="255"
+            autocomplete="name"
+            placeholder="Votre nom"
+          />
+
+          <label for="signup-email">Adresse e-mail</label>
+          <input
+            id="signup-email"
+            name="mailAddress"
+            type="email"
+            maxlength="255"
+            autocomplete="email"
+            placeholder="vous@exemple.com"
+            required
+          />
+
+          <label for="signup-password">Mot de passe</label>
+          <input
+            id="signup-password"
+            name="password"
+            type="password"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            placeholder="Au moins 8 caractères"
+            required
+          />
+
+          <label for="signup-password-confirm">Confirmer le mot de passe</label>
+          <input
+            id="signup-password-confirm"
+            name="passwordConfirm"
+            type="password"
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+            placeholder="Retapez votre mot de passe"
+            required
+          />
+
+          <button class="auth-submit" type="submit">Créer mon compte</button>
+          <p class="auth-feedback" id="signup-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="auth-signup">
+          <span>Déjà membre ?</span>
+          <button class="signup-button" id="back-to-login" type="button">Se connecter</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>
